@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import healthCheckRouter from "./routes/healthcheck.routes.js";
 const app = express();
 
 /// basic configuration
@@ -20,5 +21,10 @@ app.use(
 app.get("/", (req, res) => {
   res.send(`Welcome to Backend Project Mangement API`);
 });
+
+// Health Check route
+app.use("/api/V1/healthcheck", healthCheckRouter);
+
+
 
 export default app;
