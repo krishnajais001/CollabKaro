@@ -1,5 +1,5 @@
 import { body } from "express-validator";
-import { AvailableUserRole } from "../utils/constants.js";
+import { AvailableTaskStatues, AvailableUserRole } from "../utils/constants.js";
 const userRegisterValidator = () => {
   return [
     body("email")
@@ -77,6 +77,50 @@ const addMembertoProjectValidator = () => {
   ];
 };
 
+const createTaskValidator = () => {
+  return [
+    body("title").trim().notEmpty().withMessage("Title is required"),
+    body("description").optional().trim(),
+    body("assignedTo")
+      .optional()
+      .isMongoId()
+      .withMessage("Invalid assignedTo user id"),
+    body("status")
+      .optional()
+      .isIn(AvailableTaskStatues)
+      .withMessage("Status is invalid"),
+  ];
+};
+
+const updateTaskValidator = () => {
+  return [
+    body("title").optional().trim().notEmpty().withMessage("Title cannot be empty"),
+    body("description").optional().trim(),
+    body("assignedTo")
+      .optional()
+      .isMongoId()
+      .withMessage("Invalid assignedTo user id"),
+    body("status")
+      .optional()
+      .isIn(AvailableTaskStatues)
+      .withMessage("Status is invalid"),
+  ];
+};
+
+const createSubTaskValidator = () => {
+  return [body("title").trim().notEmpty().withMessage("Title is required")];
+};
+
+const updateSubTaskValidator = () => {
+  return [
+    body("title").optional().trim().notEmpty().withMessage("Title cannot be empty"),
+    body("isCompleted")
+      .optional()
+      .isBoolean()
+      .withMessage("isCompleted must be a boolean"),
+  ];
+};
+
 export {
   userRegisterValidator,
   userLoginValidator,
@@ -85,4 +129,8 @@ export {
   userResetForgotPasswordValidator,
   createProjectValidator,
   addMembertoProjectValidator,
+  createTaskValidator,
+  updateTaskValidator,
+  createSubTaskValidator,
+  updateSubTaskValidator,
 };
