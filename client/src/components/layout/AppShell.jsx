@@ -5,6 +5,8 @@ import {
   LogOut,
   MailWarning,
   Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   Plus,
   ShieldCheck,
   X,
@@ -26,9 +28,28 @@ export function AppShell() {
   const navigate = useNavigate();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem("collabkaro.sidebarCollapsed") === "true";
+    } catch {
+      return false;
+    }
+  });
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [resending, setResending] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+
+  const toggleSidebar = () => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("collabkaro.sidebarCollapsed", String(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
 
   const handleLogout = async () => {
     setLoggingOut(true);
@@ -55,17 +76,37 @@ export function AppShell() {
     }
   };
 
-  const sidebarContent = (
+  const renderSidebarContent = (collapsed = false) => (
     <div className="flex h-full flex-col bg-white">
       {/* Brand header */}
-      <div className="flex h-16 items-center justify-between border-b border-stone-100 px-4">
-        <Link
-          to="/app"
-          onClick={() => setMobileMenuOpen(false)}
-          className="focus:outline-none"
+      <div
+        className={`flex h-16 items-center border-b border-stone-100 ${
+          collapsed ? "justify-center px-2" : "justify-between px-4"
+        }`}
+      >
+        {!collapsed && (
+          <Link
+            to="/app"
+            onClick={() => setMobileMenuOpen(false)}
+            className="focus:outline-none"
+          >
+            <Logo size="sm" />
+          </Link>
+        )}
+        <button
+          type="button"
+          onClick={toggleSidebar}
+          className="hidden rounded-lg p-1.5 text-stone-400 transition hover:bg-stone-100 hover:text-stone-700 lg:inline-flex"
+          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-expanded={!collapsed}
         >
-          <Logo size="sm" />
-        </Link>
+          {collapsed ? (
+            <PanelLeftOpen className="h-4 w-4" />
+          ) : (
+            <PanelLeftClose className="h-4 w-4" />
+          )}
+        </button>
         <button
           type="button"
           onClick={() => setMobileMenuOpen(false)}
@@ -83,8 +124,11 @@ export function AppShell() {
             to="/app"
             end
             onClick={() => setMobileMenuOpen(false)}
+            title={collapsed ? "Projects" : undefined}
             className={({ isActive }) =>
-              `flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition ${
+              `flex items-center rounded-xl py-2 text-sm font-medium transition ${
+                collapsed ? "justify-center px-2" : "gap-2.5 px-3"
+              } ${
                 isActive
                   ? "bg-indigo-50 text-indigo-700"
                   : "text-stone-600 hover:bg-stone-100 hover:text-stone-900"
@@ -92,8 +136,8 @@ export function AppShell() {
             }
           >
             <FolderKanban className="h-4 w-4 shrink-0" />
-            <span>Projects</span>
-            {projects.length > 0 && (
+            {!collapsed && <span>Projects</span>}
+            {!collapsed && projects.length > 0 && (
               <span className="ml-auto rounded-full bg-stone-100 px-2 py-0.5 text-[11px] font-medium text-stone-600">
                 {projects.length}
               </span>
@@ -103,8 +147,11 @@ export function AppShell() {
           <NavLink
             to="/app/account"
             onClick={() => setMobileMenuOpen(false)}
+            title={collapsed ? "Account & Security" : undefined}
             className={({ isActive }) =>
-              `flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition ${
+              `flex items-center rounded-xl py-2 text-sm font-medium transition ${
+                collapsed ? "justify-center px-2" : "gap-2.5 px-3"
+              } ${
                 isActive
                   ? "bg-indigo-50 text-indigo-700"
                   : "text-stone-600 hover:bg-stone-100 hover:text-stone-900"
@@ -112,16 +159,22 @@ export function AppShell() {
             }
           >
             <ShieldCheck className="h-4 w-4 shrink-0" />
-            <span>Account &amp; Security</span>
+            {!collapsed && <span>Account &amp; Security</span>}
           </NavLink>
         </nav>
 
         {/* Quick project switcher */}
         <div className="mt-6">
-          <div className="mb-2 flex items-center justify-between px-3">
-            <span className="text-[11px] font-semibold tracking-wider text-stone-400 uppercase">
-              Your projects
-            </span>
+          <div
+            className={`mb-2 flex items-center ${
+              collapsed ? "justify-center" : "justify-between px-3"
+            }`}
+          >
+            {!collapsed && (
+              <span className="text-[11px] font-semibold tracking-wider text-stone-400 uppercase">
+                Your projects
+              </span>
+            )}
             <button
               type="button"
               onClick={() => setCreateModalOpen(true)}
@@ -134,9 +187,11 @@ export function AppShell() {
           </div>
 
           {projects.length === 0 ? (
-            <p className="px-3 py-2 text-xs text-stone-400">
-              No projects yet. Create one to get started.
-            </p>
+            !collapsed && (
+              <p className="px-3 py-2 text-xs text-stone-400">
+                No projects yet. Create one to get started.
+              </p>
+            )
           ) : (
             <div className="space-y-0.5">
               {projects.map(({ project, role }) => {
@@ -146,8 +201,15 @@ export function AppShell() {
                     key={project._id}
                     to={`/app/projects/${project._id}`}
                     onClick={() => setMobileMenuOpen(false)}
+                    title={
+                      collapsed
+                        ? `${project.name} (${roleMeta?.label || role})`
+                        : undefined
+                    }
                     className={({ isActive }) =>
-                      `group flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-sm transition ${
+                      `group flex items-center rounded-lg py-1.5 text-sm transition ${
+                        collapsed ? "justify-center px-2 py-2" : "gap-2.5 px-3"
+                      } ${
                         isActive
                           ? "bg-stone-100 font-medium text-stone-900"
                           : "text-stone-600 hover:bg-stone-50 hover:text-stone-900"
@@ -155,12 +217,12 @@ export function AppShell() {
                     }
                   >
                     <span
-                      title={roleMeta?.label || role}
+                      title={collapsed ? undefined : roleMeta?.label || role}
                       className={`h-2 w-2 shrink-0 rounded-full ${
                         roleMeta?.dotClass || "bg-stone-300"
                       }`}
                     />
-                    <span className="truncate">{project.name}</span>
+                    {!collapsed && <span className="truncate">{project.name}</span>}
                   </NavLink>
                 );
               })}
@@ -171,27 +233,43 @@ export function AppShell() {
 
       {/* User profile footer */}
       <div className="border-t border-stone-100 p-3">
-        <div className="flex items-center gap-2.5 rounded-xl bg-stone-50 p-2.5">
-          <Avatar user={user} size="sm" />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-semibold text-stone-900">
-              {getDisplayName(user)}
-            </p>
-            <p className="truncate text-[11px] text-stone-500">
-              @{user?.username}
-            </p>
+        {collapsed ? (
+          <div className="flex flex-col items-center gap-2">
+            <Avatar user={user} size="sm" />
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={loggingOut}
+              title="Sign out"
+              aria-label="Sign out"
+              className="rounded-lg p-1.5 text-stone-400 transition hover:bg-stone-100 hover:text-rose-600 disabled:opacity-50"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={handleLogout}
-            disabled={loggingOut}
-            title="Sign out"
-            aria-label="Sign out"
-            className="rounded-lg p-1.5 text-stone-400 transition hover:bg-white hover:text-rose-600 disabled:opacity-50"
-          >
-            <LogOut className="h-4 w-4" />
-          </button>
-        </div>
+        ) : (
+          <div className="flex items-center gap-2.5 rounded-xl bg-stone-50 p-2.5">
+            <Avatar user={user} size="sm" />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-xs font-semibold text-stone-900">
+                {getDisplayName(user)}
+              </p>
+              <p className="truncate text-[11px] text-stone-500">
+                @{user?.username}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={loggingOut}
+              title="Sign out"
+              aria-label="Sign out"
+              className="rounded-lg p-1.5 text-stone-400 transition hover:bg-white hover:text-rose-600 disabled:opacity-50"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -199,8 +277,12 @@ export function AppShell() {
   return (
     <div className="flex min-h-screen bg-[#F8F8F6] text-stone-900">
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-r border-stone-200/90 lg:block">
-        {sidebarContent}
+      <aside
+        className={`sticky top-0 hidden h-screen shrink-0 border-r border-stone-200/90 transition-[width] duration-200 ease-in-out lg:block ${
+          sidebarCollapsed ? "w-16" : "w-64"
+        }`}
+      >
+        {renderSidebarContent(sidebarCollapsed)}
       </aside>
 
       {/* Mobile drawer */}
@@ -211,7 +293,7 @@ export function AppShell() {
             onClick={() => setMobileMenuOpen(false)}
           />
           <aside className="relative z-10 h-full w-64 max-w-[80vw] border-r border-stone-200 shadow-xl">
-            {sidebarContent}
+            {renderSidebarContent(false)}
           </aside>
         </div>
       )}
