@@ -5,12 +5,8 @@ import {
   Check,
   CheckSquare,
   FolderKanban,
-  KeyRound,
-  Lock,
-  MailCheck,
   Minus,
   Paperclip,
-  RefreshCw,
   ShieldCheck,
   StickyNote,
   Users,
@@ -89,29 +85,6 @@ const PERMISSIONS = [
   { label: "Mark subtasks complete or incomplete", admin: true, project_admin: true, member: true },
   { label: "Create, edit, and delete project notes", admin: true, project_admin: false, member: false },
   { label: "Read project notes", admin: true, project_admin: true, member: true },
-];
-
-const SECURITY_ITEMS = [
-  {
-    icon: MailCheck,
-    title: "Email Verification",
-    detail: "Accounts verify via SHA-256 hashed temporary tokens with 20-minute expiry and one-click resend.",
-  },
-  {
-    icon: RefreshCw,
-    title: "Access & Refresh Tokens",
-    detail: "JWT sessions stored in HttpOnly cookies with automatic token refresh rotation.",
-  },
-  {
-    icon: KeyRound,
-    title: "Password Reset & Change",
-    detail: "Forgot-password email flows with expiring reset links plus authenticated password updates.",
-  },
-  {
-    icon: Lock,
-    title: "Server-Side Validation",
-    detail: "Every route is validated with express-validator and protected by per-project RBAC checks.",
-  },
 ];
 
 function WorkspacePreview() {
@@ -337,9 +310,6 @@ export function HomePage() {
             <a href="#roles" className="transition hover:text-stone-900">
               Roles &amp; Access
             </a>
-            <a href="#security" className="transition hover:text-stone-900">
-              Security
-            </a>
           </nav>
 
           <div className="flex items-center gap-2.5">
@@ -538,37 +508,10 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Security Highlights */}
-      <section id="security" className="border-t border-stone-200/80 bg-white py-20">
+      {/* Bottom CTA */}
+      <section className="border-t border-stone-200/80 bg-white py-20">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <div className="max-w-2xl">
-            <p className="text-xs font-semibold tracking-wider text-indigo-600 uppercase">
-              Authentication &amp; security
-            </p>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-stone-900">
-              Built with secure account workflows
-            </h2>
-          </div>
-
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {SECURITY_ITEMS.map(({ icon: Icon, title, detail }) => (
-              <div
-                key={title}
-                className="rounded-2xl border border-stone-200 bg-[#FAFAF8] p-5"
-              >
-                <Icon className="h-5 w-5 text-indigo-600" />
-                <h3 className="mt-3 font-display text-sm font-semibold text-stone-900">
-                  {title}
-                </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-stone-600">
-                  {detail}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          {/* Bottom CTA */}
-          <div className="mt-16 rounded-3xl bg-stone-950 px-6 py-12 text-center sm:px-12">
+          <div className="rounded-3xl bg-stone-950 px-6 py-12 text-center sm:px-12">
             <h2 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
               Ready to organize your next project?
             </h2>
