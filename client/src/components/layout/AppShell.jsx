@@ -3,20 +3,18 @@ import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
   FolderKanban,
   LogOut,
-  MailWarning,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
-  ShieldCheck,
+  Settings,
   X,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { useProjects } from "../../context/ProjectsContext";
 import { useToast } from "../../context/ToastContext";
-import { authAPI } from "../../lib/api";
 import { ROLE_META } from "../../lib/constants";
-import { extractApiError, getDisplayName } from "../../lib/format";
+import { getDisplayName } from "../../lib/format";
 import { Logo } from "../ui/Logo";
 import { Avatar } from "../ui/Avatar";
 import { ProjectFormModal } from "../projects/ProjectFormModal";
@@ -36,7 +34,6 @@ export function AppShell() {
     }
   });
   const [createModalOpen, setCreateModalOpen] = useState(false);
-  const [resending, setResending] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
   const toggleSidebar = () => {
@@ -61,18 +58,6 @@ export function AppShell() {
       navigate("/login");
     } finally {
       setLoggingOut(false);
-    }
-  };
-
-  const handleResendVerification = async () => {
-    setResending(true);
-    try {
-      const res = await authAPI.resendEmailVerification();
-      toast.success(res.data?.message || "Verification email sent!");
-    } catch (err) {
-      toast.error(extractApiError(err, "Failed to resend verification email."));
-    } finally {
-      setResending(false);
     }
   };
 
@@ -147,7 +132,7 @@ export function AppShell() {
           <NavLink
             to="/app/account"
             onClick={() => setMobileMenuOpen(false)}
-            title={collapsed ? "Account & Security" : undefined}
+            title={collapsed ? "Account" : undefined}
             className={({ isActive }) =>
               `flex items-center rounded-xl py-2 text-sm font-medium transition ${
                 collapsed ? "justify-center px-2" : "gap-2.5 px-3"
@@ -158,8 +143,8 @@ export function AppShell() {
               }`
             }
           >
-            <ShieldCheck className="h-4 w-4 shrink-0" />
-            {!collapsed && <span>Account &amp; Security</span>}
+            <Settings className="h-4 w-4 shrink-0" />
+            {!collapsed && <span>Account</span>}
           </NavLink>
         </nav>
 
@@ -324,29 +309,6 @@ export function AppShell() {
             New
           </button>
         </header>
-
-        {/* Unverified email notice */}
-        {user && !user.isEmailVerified && (
-          <div className="border-b border-amber-200 bg-amber-50/90 px-4 py-2.5 sm:px-8">
-            <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 text-xs text-amber-900">
-              <div className="flex items-center gap-2">
-                <MailWarning className="h-4 w-4 shrink-0 text-amber-600" />
-                <span>
-                  Your email address (<strong>{user.email}</strong>) is not
-                  verified yet.
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={handleResendVerification}
-                disabled={resending}
-                className="font-semibold text-amber-900 underline underline-offset-2 transition hover:text-amber-700 disabled:opacity-60"
-              >
-                {resending ? "Sending..." : "Resend verification email"}
-              </button>
-            </div>
-          </div>
-        )}
 
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-8 sm:py-8">
           <Outlet />

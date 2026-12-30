@@ -46,10 +46,9 @@ export function RegisterPage() {
       if (fullName.trim()) {
         payload.fullName = fullName.trim();
       }
-      const res = await register(payload);
+      await register(payload);
       setSuccessMsg(
-        res?.message ||
-          "Account created! Please check your email to verify your account before signing in.",
+        "Your account is ready. Sign in to create your first project and start collaborating.",
       );
       setPassword("");
     } catch (err) {
@@ -62,7 +61,7 @@ export function RegisterPage() {
   if (successMsg) {
     return (
       <AuthLayout
-        title="Check your email"
+        title="You're all set"
         subtitle="Your CollabKaro account has been created."
         footer={
           <Link
