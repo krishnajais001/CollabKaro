@@ -95,13 +95,14 @@ userSchema.methods.generateRefreshToken = function () {
   );
 };
 
+userSchema.methods.hashToken = function (token) {
+  return crypto.createHash("sha256").update(token).digest("hex");
+};
+
 userSchema.methods.generateTemporaryToken = function () {
   const unHashedToken = crypto.randomBytes(20).toString("hex");
 
-  const hashedToken = crypto
-    .createHash("sha256")
-    .update(unHashedToken)
-    .digest("hex");
+  const hashedToken = this.hashToken(unHashedToken);
 
   const tokenExpiry = Date.now() + 20 * 60 * 1000; //20 mins
   return { unHashedToken, hashedToken, tokenExpiry };
