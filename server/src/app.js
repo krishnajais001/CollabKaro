@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import healthCheckRouter from "./routes/healthcheck.routes.js";
 import authRouter from "./routes/auth.routes.js";
+import projectRouter from "./routes/project.routes.js";
 import { errorHandler } from "./middleware/error.middleware.js";
 const app = express();
 
@@ -41,6 +42,7 @@ app.get("/", (req, res) => {
 // Health Check route
 app.use("/api/V1/healthcheck", healthCheckRouter);
 app.use("/api/v1/auth", authRouter);
+app.use("/api/v1/projects", projectRouter);
 
 app.use(errorHandler);
 
