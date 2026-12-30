@@ -38,7 +38,7 @@ app.use(
   }),
 );
 app.get("/", (req, res) => {
-  res.send(`Welcome to Backend Project Mangement API`);
+  res.send(`Welcome to CollabKaro API`);
 });
 
 // Health Check route

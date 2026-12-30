@@ -5,7 +5,7 @@ const sendEmail = async (options) => {
   const mailGenerator = new Mailgen({
     theme: "default",
     product: {
-      name: "Task Manager",
+      name: "CollabKaro",
       link: "https://taskmanagelink.com",
     },
   });
